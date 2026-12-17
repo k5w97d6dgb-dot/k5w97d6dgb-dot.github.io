@@ -1,0 +1,214 @@
+"""무료 웹 툴 단일 소스 동기화 — 카드 내부링크 + README 도구 목록.
+
+단일 소스: TOOLS (slug · 아이콘 마크 · 이름 · 카드 설명 · 허브 README 한 줄 · 프로필 표 이름/설명)
+
+1) 각 도구 페이지 `.more-tools > ul.tool-cards` 를 '자기 자신만 제외한 형제 카드'로 재생성
+   - 헤더 로고(허브 링크)·푸터 허브 링크·푸터 블로그 링크·canonical 은 건드리지 않는다.
+2) `projects/hub/README.md`(목록)와 `projects/profile/README.md`(표)의
+   `<!-- TOOLS_LIST_START -->` ~ `<!-- TOOLS_LIST_END -->` 사이를 TOOLS 로 재생성
+   - 마커를 찾지 못하면 조용히 넘어가지 않고 **exit 1** 로 실패한다.
+
+사용:
+  python3 tools_sync.py                # 카드 + README 모두 반영
+  python3 tools_sync.py --check        # 파일을 쓰지 않고 현재 상태만 검사
+  python3 tools_sync.py --cards-only   # 카드만
+  python3 tools_sync.py --readme-only  # README 목록만
+"""
+import re
+import sys
+from pathlib import Path
+
+BASE = "https://k5w97d6dgb-dot.github.io"
+BLOG_URL = "https://nam100205.tistory.com/"
+BLOG_LABEL = "티스토리 블로그 · 디지털 꿀팁 연구소"
+BLOG_DESC = "스마트폰 · PC · AI 실전 가이드"
+
+# ── 단일 소스 ────────────────────────────────────────────────────────────────
+TOOLS = [
+    {"slug": "pdf-tools", "mark": "PDF", "name": "PDF 도구",
+     "desc": "합치기 · 분할·페이지 추출 · 이미지↔PDF",
+     "hub": "PDF 합치기·분할·이미지 변환",
+     "pname": "로컬 무료 PDF 웹 툴",
+     "pdesc": "서버 전송 없이 브라우저에서 바로 쓰는 PDF 합치기 · 분할 · 이미지 변환 도구"},
+    {"slug": "image-tools", "mark": "IMG", "name": "이미지 도구",
+     "desc": "용량 줄이기 · 리사이즈 · WebP/JPG/PNG 변환",
+     "hub": "이미지 용량 줄이기·리사이즈·포맷 변환",
+     "pname": "로컬 무료 이미지 웹 툴",
+     "pdesc": "사진 용량 줄이기 · 리사이즈 · WebP·JPG·PNG 포맷 변환을 브라우저에서 바로"},
+    {"slug": "image-crop", "mark": "CROP", "name": "이미지 자르기",
+     "desc": "자르기 · 회전 · 반전, 비율 프리셋",
+     "hub": "이미지 자르기·회전·반전",
+     "pname": "로컬 무료 이미지 자르기 도구",
+     "pdesc": "사진 구도를 다시 잡는 자르기 · 90° 회전 · 좌우/상하 반전, PNG·JPG·WebP 저장"},
+    {"slug": "text-counter", "mark": "123", "name": "글자수 계산기",
+     "desc": "글자수·바이트(UTF-8·EUC-KR·NEIS) 계산",
+     "hub": "글자수·바이트 계산",
+     "pname": "로컬 무료 글자수·바이트 계산기",
+     "pdesc": "공백 포함·제외 글자수, NEIS·UTF-8·EUC-KR 바이트, 플랫폼별 제한 미리보기"},
+    {"slug": "qr-maker", "mark": "QR", "name": "QR 메이커",
+     "desc": "Wi-Fi · URL · 텍스트 QR 생성, SVG/PNG 저장",
+     "hub": "QR 코드 생성",
+     "pname": "로컬 무료 QR 메이커",
+     "pdesc": "Wi-Fi·URL·텍스트·연락처 QR을 브라우저에서 만들고 SVG·PNG 저장, 인쇄용 안내 카드"},
+    {"slug": "password-gen", "mark": "#", "name": "비밀번호 생성기",
+     "desc": "비밀번호·패스프레이즈·PIN 생성과 강도 검사",
+     "hub": "비밀번호 생성기",
+     "pname": "로컬 무료 비밀번호 생성기",
+     "pdesc": "암호학적 난수로 비밀번호·패스프레이즈·PIN 생성, 엔트로피와 추정 해독 시간으로 강도 확인"},
+    {"slug": "unit-calc", "mark": "%", "name": "퍼센트·날짜·급여 계산기",
+     "desc": "할인·증감률 · D-day · 시급↔연봉 환산",
+     "hub": "퍼센트·날짜·급여 계산기",
+     "pname": "로컬 무료 퍼센트·날짜·급여 계산기",
+     "pdesc": "전체의 X%·증감률·할인가, 두 날짜 사이 일수·D-day, 시급↔연봉 환산과 실수령 참고 추정"},
+    {"slug": "unit-converter", "mark": "↔", "name": "단위 변환기",
+     "desc": "길이 · 무게 · 넓이(평) · 온도 · 데이터 · 속도 변환",
+     "hub": "단위 변환기",
+     "pname": "로컬 무료 단위 변환기",
+     "pdesc": "길이·무게·넓이(평)·온도·데이터 용량·속도 6종 단위 변환, 2진/10진 선택과 전체 단위 표"},
+    {"slug": "lotto-gen", "mark": "6/45", "name": "로또 번호 생성기",
+     "desc": "포함수·제외수 설정, 보너스 번호, 1–10게임",
+     "hub": "로또 6/45 번호 생성기",
+     "pname": "로컬 무료 로또 6/45 번호 생성기",
+     "pdesc": "1–45 중 6개를 암호학적 난수로 무작위 추첨, 1–10게임 · 포함수·제외수 · 보너스 번호 · 복사·TXT 저장"},
+    {"slug": "utm-builder", "mark": "UTM", "name": "UTM 링크 빌더",
+     "desc": "캠페인 UTM 링크 생성·분해, TXT/CSV 저장",
+     "hub": "UTM 캠페인 링크 빌더·파서",
+     "pname": "로컬 무료 UTM 링크 빌더",
+     "pdesc": "utm_source·utm_medium·utm_campaign 등 UTM 5종과 채널 프리셋으로 캠페인 주소 생성, 이미 만든 UTM 주소 분해, 목록 TXT·CSV 저장"},
+]
+
+# 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
+PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "lotto-gen", "utm-builder",
+                 "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
+
+BY_SLUG = {t["slug"]: t for t in TOOLS}
+
+CARD = """      <li>
+        <a class="tool-card" href="{base}/{slug}/">
+          <span class="tool-mark" aria-hidden="true">{mark}</span>
+          <span class="tool-name">{name}</span>
+          <span class="tool-desc">{desc}</span>
+        </a>
+      </li>"""
+
+OPEN = '<ul class="tool-cards">'
+CLOSE = '    </ul>'
+PATTERN = re.compile(r'(<ul class="tool-cards">)(.*?)(</ul>)', re.S)
+
+START = "<!-- TOOLS_LIST_START -->"
+END = "<!-- TOOLS_LIST_END -->"
+MARKER_RE = re.compile(r"(<!-- TOOLS_LIST_START -->\n)(.*?)(\n<!-- TOOLS_LIST_END -->)", re.S)
+
+
+def find_projects():
+    """cwd 또는 이 스크립트 위치에서 projects/hub/index.html 을 가진 루트를 찾는다."""
+    starts = [Path.cwd().resolve(), Path(__file__).resolve().parent]
+    for start in starts:
+        for p in [start, *start.parents]:
+            if (p / "projects" / "hub" / "index.html").is_file():
+                return p / "projects"
+    return None
+
+
+ROOT = find_projects()
+if ROOT is None:
+    sys.exit("projects/hub/index.html 을 찾지 못했습니다 (워크스페이스 루트에서 실행하세요)")
+
+
+# ── 1. 도구 페이지 카드 ─────────────────────────────────────────────────────
+def cards_for(slug):
+    out = []
+    for t in TOOLS:
+        if t["slug"] == slug:
+            continue
+        out.append(CARD.format(base=BASE, **t))
+    return "\n".join(out)
+
+
+def sync_cards(slug, check=False):
+    path = ROOT / slug / "index.html"
+    if not path.is_file():
+        raise SystemExit(f"[{slug}] index.html 이 없습니다: {path}")
+    html = path.read_text(encoding="utf-8")
+    matches = PATTERN.findall(html)
+    if len(matches) != 1:
+        raise SystemExit(f"[{slug}] ul.tool-cards 를 1개 찾지 못했습니다 (found {len(matches)})")
+    new_block = OPEN + "\n" + cards_for(slug) + "\n" + CLOSE
+    new_html = PATTERN.sub(lambda m: new_block, html, count=1)
+    changed = new_html != html
+    if not check and changed:
+        path.write_text(new_html, encoding="utf-8")
+    return changed
+
+
+# ── 2. README 도구 목록 ─────────────────────────────────────────────────────
+def render_list():
+    lines = [f"- `{t['slug']}` — {t['hub']}" for t in TOOLS]
+    lines.append(f"- 블로그: {BLOG_URL}")
+    return "\n".join(lines)
+
+
+def render_table():
+    lines = [
+        "| 프로젝트 | 무엇을 하나요 | 링크 |",
+        "| :--- | :--- | :--- |",
+    ]
+    for slug in PROFILE_ORDER:
+        t = BY_SLUG[slug]
+        lines.append(f"| **{t['pname']}** | {t['pdesc']} | [바로 가기 →]({BASE}/{t['slug']}/) |")
+    lines.append(f"| **{BLOG_LABEL}** | {BLOG_DESC} | [바로 가기 →]({BLOG_URL.rstrip('/')}) |")
+    return "\n".join(lines)
+
+
+README_TARGETS = [
+    ("hub/README.md", render_list),
+    ("profile/README.md", render_table),
+]
+
+
+def sync_readme(rel, renderer, check=False):
+    path = ROOT / rel
+    if not path.is_file():
+        raise SystemExit(f"[README] 파일이 없습니다: {path}")
+    text = path.read_text(encoding="utf-8")
+    hits = MARKER_RE.findall(text)
+    if len(hits) != 1:
+        raise SystemExit(
+            f"[README] {rel}: 마커 {START} / {END} 를 정확히 1쌍 찾지 못했습니다 (found {len(hits)}). "
+            "마커가 없으면 조용히 건너뛰지 않고 실패합니다."
+        )
+    body = renderer()
+    new_text = MARKER_RE.sub(lambda m: f"{START}\n{body}\n{END}", text, count=1)
+    changed = new_text != text
+    if not check and changed:
+        path.write_text(new_text, encoding="utf-8")
+    return changed
+
+
+def main():
+    args = set(sys.argv[1:])
+    unknown = args - {"--check", "--cards-only", "--readme-only"}
+    if unknown:
+        raise SystemExit(f"알 수 없는 옵션: {' '.join(sorted(unknown))}")
+    check = "--check" in args
+    do_cards = "--readme-only" not in args
+    do_readme = "--cards-only" not in args
+
+    changed_total = 0
+    if do_cards:
+        for t in TOOLS:
+            changed = sync_cards(t["slug"], check=check)
+            changed_total += changed
+            print(f"card  {t['slug']:<16} {'CHANGED' if changed else 'unchanged'}")
+    if do_readme:
+        for rel, renderer in README_TARGETS:
+            changed = sync_readme(rel, renderer, check=check)
+            changed_total += changed
+            print(f"readme {rel:<22} {'CHANGED' if changed else 'unchanged'}")
+
+    print(f"\n도구 {len(TOOLS)}개 · 페이지당 카드 {len(TOOLS) - 1}개 기준"
+          f"{' · 검사 모드(쓰기 없음)' if check else ''} · 변경 {changed_total}건")
+
+
+if __name__ == "__main__":
+    main()
