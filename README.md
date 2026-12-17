@@ -3,6 +3,7 @@
 무료 웹 툴 모음 허브입니다. 10개 도구를 한 페이지에서 안내합니다.
 
 - https://k5w97d6dgb-dot.github.io/ — 이 허브
+<!-- TOOLS_LIST_START -->
 - `pdf-tools` — PDF 합치기·분할·이미지 변환
 - `image-tools` — 이미지 용량 줄이기·리사이즈·포맷 변환
 - `image-crop` — 이미지 자르기·회전·반전
@@ -14,6 +15,7 @@
 - `lotto-gen` — 로또 6/45 번호 생성기
 - `utm-builder` — UTM 캠페인 링크 빌더·파서
 - 블로그: https://nam100205.tistory.com/
+<!-- TOOLS_LIST_END -->
 
 ## 원칙
 
