@@ -1,0 +1,7 @@
+# 로컬 전용 파일 — 공개 저장소에 올리지 않는다
+# 개인정보 금지어 목록(check_invariants.py 가 읽는 비공개 목록)
+.privacy_patterns.local.json
+
+# 파이썬 부산물
+__pycache__/
+*.pyc
