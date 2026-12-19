@@ -21,9 +21,13 @@
   같은 폴더의 `.privacy_patterns.local.json` 에만 두고 `.gitignore` 로 제외한다.
     { "patterns": ["...", "..."] }   또는   ["...", "..."]
   - 파일이 있으면: 그 목록으로 개인정보 검사를 함께 수행한다.
-  - 파일이 없으면(공개 클론 등): 개인정보 검사만 건너뛰고 안내를 출력한다.
+  - 파일이 없으면(공개 클론 등): 개인정보 검사만 미실시로 남기고,
     나머지 불변식(N 동적 계산·og:image:alt·9/0/0 형제 링크·허브/사이트맵 일치)은
-    그대로 검사하며, 결과 요약에 '개인정보 검사 건너뜀'을 표시한다.
+    그대로 검사한 뒤 EX_CONFIG 종료코드로 끝낸다. 이때 확인한 파일 경로를
+    stderr 에 한 줄로 출력한다. EX_CONFIG 는 이 '금지어 파일 누락' 한 갈래에만 쓴다.
+  - 금지어 파일은 있는데 읽지 못하거나 형식이 잘못된 경우는 불변식 실패(exit 1)다.
+  - 검사 대상(도구 목록) 자체가 없는 경우처럼 '건너뜀'은 `[SKIP] <사유>` 를
+    출력하고 exit 0 으로 끝낸다(EX_CONFIG 와 구분).
 
 실행 모드
   - 워크스페이스 모드: `projects/hub/index.html` 을 가진 상위 폴더를 찾으면
@@ -34,7 +38,10 @@
     검사하고, 도구 페이지 항목은 각 도구 저장소에 있으므로 건너뛴다고 알린다.
 
 사용: python3 check_invariants.py
-종료 코드: 0 = 전부 통과, 1 = 하나라도 실패(또는 N 계산 불가)
+종료 코드:
+  0  = 전부 통과 (또는 [SKIP] 사유를 출력하고 건너뜀)
+  1  = 하나라도 실패(또는 금지어 파일이 있으나 읽지 못함)
+  EX_CONFIG = 개인정보 금지어 파일(.privacy_patterns.local.json) 누락 한 갈래에만 (숫자 코드는 아래 return 한 곳에만 둔다)
 
 ※ CI/워크플로에 연결하지 않는다(수동 실행 전용). `.github/workflows` 를 만들지 말 것.
 """
@@ -61,6 +68,7 @@ TW_ALT_RE = re.compile(r'<meta name="twitter:image:alt" content="([^"]*)"')
 CANON_RE = re.compile(r'<link rel="canonical" href="([^"]+)">')
 
 fails, notes = [], []
+privacy_missing = False  # 금지어 파일 누락 — main 에서 EX_CONFIG 종료코드로 끝낸다
 
 
 def err(msg):
@@ -72,8 +80,10 @@ def ok(msg):
 
 
 def load_patterns():
-    """로컬 전용 금지어 목록. 파일이 없으면 None (검사 건너뜀)."""
+    """로컬 전용 금지어 목록. 파일이 없으면 None (privacy_missing → EX_CONFIG)."""
+    global privacy_missing
     if not PATTERNS_PATH.is_file():
+        privacy_missing = True
         return None
     try:
         data = json.loads(PATTERNS_PATH.read_text(encoding="utf-8"))
@@ -106,9 +116,12 @@ def find_projects():
 
 
 def scan_privacy(scan_root, patterns):
-    """개인정보 문자열 0건 검사. patterns 가 None 이면 건너뛴다."""
+    """개인정보 문자열 0건 검사. patterns 가 None 이면 검사할 수 없다.
+
+    - 파일 누락(privacy_missing): 여기서는 통과 표시를 남기지 않고 main 이 EX_CONFIG 로 끝낸다.
+    - 파일은 있으나 읽기·형식 오류: load_patterns 가 이미 err() 를 남겼다(→ exit 1).
+    """
     if patterns is None:
-        ok(f"개인정보 검사 건너뜀 — 로컬 전용 금지어 파일 없음({PATTERNS_NAME})")
         return
     scan_exts = {".html", ".md", ".xml", ".txt", ".py", ".css", ".js", ".json"}
     skip_parts = {".git", "__pycache__", "snapshots"}
@@ -167,12 +180,13 @@ def run_hub_only():
     sitemap = SCRIPT_DIR / "sitemap.xml"
     hub_index = SCRIPT_DIR / "index.html"
     if not hub_index.is_file() or not sitemap.is_file():
-        sys.exit(
-            "projects/hub/index.html 을 찾지 못했고, 이 폴더도 허브 저장소가 아닙니다 "
-            "(index.html·sitemap.xml 없음). 워크스페이스 루트나 허브 저장소 폴더에서 실행하세요."
+        print(
+            "[SKIP] 검사할 도구 목록이 없습니다 — "
+            f"{SCRIPT_DIR} 에 index.html·sitemap.xml 이 없고 projects/hub/index.html 도 찾지 못했습니다"
         )
+        return None
 
-    ok("허브 단독 모드 — 도구 페이지 불변식(형제 카드 9/0/0)은 각 도구 저장소에 있어 이 모드에서는 검사하지 않습니다")
+    print("[SKIP] 허브 단독 모드 — 도구 페이지 불변식(형제 카드 N-1개)은 각 도구 저장소에 있어 이 모드에서는 검사하지 않습니다")
 
     locs = re.findall(r"<loc>([^<]+)</loc>", read(sitemap))
     if HUB not in locs:
@@ -198,7 +212,8 @@ def run_workspace(root):
     # ── 1. N 동적 계산 ──────────────────────────────────────────────────────
     sitemap = root / "hub" / "sitemap.xml"
     if not sitemap.is_file():
-        sys.exit(f"사이트맵이 없습니다: {sitemap}")
+        print(f"[SKIP] 도구 목록(사이트맵)이 없어 검사하지 않습니다 — 확인한 경로: {sitemap}")
+        return None
 
     locs = re.findall(r"<loc>([^<]+)</loc>", read(sitemap))
     n_sitemap = len(locs) - 1  # 허브 1건 제외
@@ -317,6 +332,10 @@ def main():
     else:
         n = run_hub_only()
 
+    if n is None:
+        # 검사할 도구 목록이 없는 경우 — [SKIP] 사유를 출력했고 정상 종료(0)
+        return 0
+
     print("\n".join(f"  ✓ {msg}" for msg in notes))
     print()
     if fails:
@@ -325,6 +344,13 @@ def main():
             print("  ✗", f)
         print(f"\n불변식 검사 실패: {len(fails)}건 (N={n})")
         return 1
+    if privacy_missing:
+        print("개인정보 검사 미실시 — 금지어 파일(.privacy_patterns.local.json) 없음")
+        print(
+            "[EX_CONFIG] 개인정보 패턴 파일 누락 — 확인한 경로: " + str(PATTERNS_PATH.resolve()),
+            file=sys.stderr,
+        )
+        return 78
     print(f"불변식 검사 통과: N={n} · {len(notes)}항목 · 실패 0")
     return 0
 
