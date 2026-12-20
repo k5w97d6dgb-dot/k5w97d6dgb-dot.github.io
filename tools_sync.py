@@ -6,7 +6,21 @@
    - 헤더 로고(허브 링크)·푸터 허브 링크·푸터 블로그 링크·canonical 은 건드리지 않는다.
 2) `projects/hub/README.md`(목록)와 `projects/profile/README.md`(표)의
    `<!-- TOOLS_LIST_START -->` ~ `<!-- TOOLS_LIST_END -->` 사이를 TOOLS 로 재생성
-   - 마커를 찾지 못하면 조용히 넘어가지 않고 **exit 1** 로 실패한다.
+   - 마커 규칙을 먼저 검사한다(`marker_problems`). 아래 중 하나라도 걸리면
+     조용히 넘어가지 않고 **exit 1** 로 실패한다.
+       · START 가 없음 · END 가 없음
+       · START 중복(2개 이상) · END 중복(2개 이상)
+       · END 가 START 보다 앞에 있음
+   - 도구 개수(N)는 생성 구역 안에서만 쓴다. 마커 밖 본문에 `10개 도구` 같은
+     수기 숫자를 두지 않는다(도구가 늘면 본문이 낡기 때문).
+
+실행 위치(경로 매핑)
+  공개 허브 저장소(`k5w97d6dgb-dot/k5w97d6dgb-dot.github.io`) 루트가 실행 기준이다.
+  - 워크스페이스 모드: `projects/hub/index.html` 을 찾으면 ROOT=projects/ (카드: `{slug}/index.html`,
+    README: `hub/README.md` · `profile/README.md`).
+  - 허브 단독 모드: 공개 저장소 루트(`index.html`·`sitemap.xml`·`README.md` 가 같은 폴더)면
+    ROOT=저장소 루트, README 대상은 `README.md` 하나이고, 도구 페이지가 없으므로 카드 동기화는
+    조용히 넘기지 않고 `[SKIP]` 한 줄을 남긴 뒤 건너뛴다.
 
 사용:
   python3 tools_sync.py                # 카드 + README 모두 반영
@@ -100,19 +114,59 @@ END = "<!-- TOOLS_LIST_END -->"
 MARKER_RE = re.compile(r"(<!-- TOOLS_LIST_START -->\n)(.*?)(\n<!-- TOOLS_LIST_END -->)", re.S)
 
 
-def find_projects():
-    """cwd 또는 이 스크립트 위치에서 projects/hub/index.html 을 가진 루트를 찾는다."""
-    starts = [Path.cwd().resolve(), Path(__file__).resolve().parent]
+def marker_problems(text):
+    """README 마커 규칙 위반 목록 (빈 목록 = 정상 1쌍).
+
+    START/END 가 정확히 1개씩, START 가 END 보다 앞에 있어야 한다.
+    중복·순서 역전은 정규식이 조용히 '없음'으로 처리해 버리므로 먼저 따로 잡는다.
+    """
+    problems = []
+    n_start = text.count(START)
+    n_end = text.count(END)
+    if n_start == 0:
+        problems.append(f"START 마커 없음({START})")
+    if n_end == 0:
+        problems.append(f"END 마커 없음({END})")
+    if n_start > 1:
+        problems.append(f"START 마커 중복 {n_start}개(1개여야 함)")
+    if n_end > 1:
+        problems.append(f"END 마커 중복 {n_end}개(1개여야 함)")
+    if n_start >= 1 and n_end >= 1 and text.index(END) < text.index(START):
+        problems.append("END 마커가 START 마커보다 앞에 있음")
+    return problems
+
+
+def detect_root(starts):
+    """실행 위치 → (ROOT, MODE). 찾지 못하면 (None, None).
+
+    - 워크스페이스 모드('workspace'): `projects/hub/index.html` 이 있으면 ROOT=projects/
+      (카드 `{slug}/index.html`, README `hub/README.md` · `profile/README.md`)
+    - 허브 단독 모드('hub'): 공개 허브 저장소 루트(`index.html`·`sitemap.xml`·`README.md` 가
+      같은 폴더)면 ROOT=그 저장소 루트 (README `README.md`, 도구 페이지 없음 → 카드 건너뜀)
+    """
     for start in starts:
         for p in [start, *start.parents]:
             if (p / "projects" / "hub" / "index.html").is_file():
-                return p / "projects"
-    return None
+                return p / "projects", "workspace"
+    for start in starts:
+        for p in [start, *start.parents]:
+            if ((p / "index.html").is_file() and (p / "sitemap.xml").is_file()
+                    and (p / "README.md").is_file()):
+                return p, "hub"
+    return None, None
 
 
-ROOT = find_projects()
+def find_projects():
+    """cwd 또는 이 스크립트 위치에서 프로젝트 ROOT 를 찾는다(호환용 별칭)."""
+    return detect_root([Path.cwd().resolve(), Path(__file__).resolve().parent])[0]
+
+
+ROOT, MODE = detect_root([Path.cwd().resolve(), Path(__file__).resolve().parent])
 if ROOT is None:
-    sys.exit("projects/hub/index.html 을 찾지 못했습니다 (워크스페이스 루트에서 실행하세요)")
+    sys.exit(
+        "projects/hub/index.html(워크스페이스) 또는 index.html·sitemap.xml·README.md"
+        "(공개 허브 저장소 루트)를 찾지 못했습니다"
+    )
 
 
 # ── 1. 도구 페이지 카드 ─────────────────────────────────────────────────────
@@ -143,7 +197,9 @@ def sync_cards(slug, check=False):
 
 # ── 2. README 도구 목록 ─────────────────────────────────────────────────────
 def render_list():
-    lines = [f"- `{t['slug']}` — {t['hub']}" for t in TOOLS]
+    # 도구 개수 N 은 생성 구역 안에서만 표기한다 (마커 밖 본문에 수기로 쓰지 않는다).
+    lines = [f"무료 웹 툴 {len(TOOLS)}개 — 전부 브라우저 안에서만 동작합니다.", ""]
+    lines += [f"- `{t['slug']}` — {t['hub']}" for t in TOOLS]
     lines.append(f"- 블로그: {BLOG_URL}")
     return "\n".join(lines)
 
@@ -160,10 +216,19 @@ def render_table():
     return "\n".join(lines)
 
 
-README_TARGETS = [
-    ("hub/README.md", render_list),
-    ("profile/README.md", render_table),
-]
+def readme_targets(mode):
+    """모드별 README 경로 매핑: 워크스페이스 projects/hub/ ↔ 공개 저장소 루트."""
+    if mode == "workspace":
+        return [
+            ("hub/README.md", render_list),
+            ("profile/README.md", render_table),
+        ]
+    return [
+        ("README.md", render_list),
+    ]
+
+
+README_TARGETS = readme_targets(MODE)
 
 
 def sync_readme(rel, renderer, check=False):
@@ -171,11 +236,11 @@ def sync_readme(rel, renderer, check=False):
     if not path.is_file():
         raise SystemExit(f"[README] 파일이 없습니다: {path}")
     text = path.read_text(encoding="utf-8")
-    hits = MARKER_RE.findall(text)
-    if len(hits) != 1:
+    problems = marker_problems(text)
+    if problems:
         raise SystemExit(
-            f"[README] {rel}: 마커 {START} / {END} 를 정확히 1쌍 찾지 못했습니다 (found {len(hits)}). "
-            "마커가 없으면 조용히 건너뛰지 않고 실패합니다."
+            f"[README] {rel}: 마커 검사 실패 — " + " / ".join(problems) +
+            ". 마커가 규칙대로 없으면 조용히 건너뛰지 않고 실패합니다."
         )
     body = renderer()
     new_text = MARKER_RE.sub(lambda m: f"{START}\n{body}\n{END}", text, count=1)
@@ -196,10 +261,13 @@ def main():
 
     changed_total = 0
     if do_cards:
-        for t in TOOLS:
-            changed = sync_cards(t["slug"], check=check)
-            changed_total += changed
-            print(f"card  {t['slug']:<16} {'CHANGED' if changed else 'unchanged'}")
+        if MODE == "workspace":
+            for t in TOOLS:
+                changed = sync_cards(t["slug"], check=check)
+                changed_total += changed
+                print(f"card  {t['slug']:<16} {'CHANGED' if changed else 'unchanged'}")
+        else:
+            print("[SKIP] 카드 동기화 — 허브 단독 모드(도구 페이지는 각 도구 저장소에 있어 이 저장소에는 없음)")
     if do_readme:
         for rel, renderer in README_TARGETS:
             changed = sync_readme(rel, renderer, check=check)
@@ -207,6 +275,7 @@ def main():
             print(f"readme {rel:<22} {'CHANGED' if changed else 'unchanged'}")
 
     print(f"\n도구 {len(TOOLS)}개 · 페이지당 카드 {len(TOOLS) - 1}개 기준"
+          f"{' · 허브 단독 모드' if MODE == 'hub' else ''}"
           f"{' · 검사 모드(쓰기 없음)' if check else ''} · 변경 {changed_total}건")
 
 
