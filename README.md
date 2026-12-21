@@ -10,11 +10,12 @@
 스크립트와 목록은 이 저장소 루트에서 바로 실행합니다. 워크스페이스의 `projects/hub/` 는 같은 파일을 두는
 작업 사본이며, `tools_sync.py` 는 공개 루트 ↔ `projects/hub/` 두 배치의 경로를 자동으로 구분해 매핑합니다.
 <!-- TOOLS_LIST_START -->
-무료 웹 툴 10개 — 전부 브라우저 안에서만 동작합니다.
+무료 웹 툴 11개 — 전부 브라우저 안에서만 동작합니다.
 
 - `pdf-tools` — PDF 합치기·분할·이미지 변환
 - `image-tools` — 이미지 용량 줄이기·리사이즈·포맷 변환
 - `image-crop` — 이미지 자르기·회전·반전
+- `exif-cleaner` — 사진 EXIF·GPS 위치 정보 삭제
 - `text-counter` — 글자수·바이트 계산
 - `qr-maker` — QR 코드 생성
 - `password-gen` — 비밀번호 생성기
@@ -39,7 +40,7 @@
 | `style.css` | 라이트/다크 자동 대응 반응형 스타일 |
 | `robots.txt` | 크롤링 허용 + 사이트맵 위치 |
 | `sitemap.xml` | 허브 + 도구 URL (도구 수 + 1) |
-| `og-image.png` · `og-image-v2.png` | 공유 미리보기 이미지 (1200×630) |
+| `og-image.png` · `og-image-v2.png` · `og-image-v3.png` | 공유 미리보기 이미지 (1200×630) |
 | `check_invariants.py` | 불변식 검사 스크립트 (수동 실행, CI 미연결) |
 | `tools_sync.py` | 도구 카드·README 목록 동기화 스크립트 (워크스페이스 `projects/hub/` ↔ 공개 루트 경로 매핑) |
 | `test_tools_sync.py` | 동기화 스크립트 단위 테스트 + 불변식 종료코드 판정(요약 줄: 통과 / 건너뜀 / 실패) |
