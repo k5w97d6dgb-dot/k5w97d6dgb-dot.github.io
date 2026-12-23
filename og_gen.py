@@ -1,4 +1,4 @@
-"""projects/hub/og-image-v3.png (1200x630) 생성 — 11개 도구 기준.
+"""projects/hub/og-image-v4.png (1200x630) 생성 — 12개 도구 기준.
 
 실행: python3 projects/hub/og_gen.py
 """
@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
 REG = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf"
-OUT = "projects/hub/og-image-v3.png"
+OUT = "projects/hub/og-image-v4.png"
 
 
 def font(size):
@@ -44,15 +44,15 @@ d.text((x0 + 41, y0 + 8), badge, font=bf, fill=(226, 245, 241))
 
 # 제목
 d.text((62, 120), "디지털 꿀팁 연구소", font=font(62), fill=WHITE, stroke_width=1, stroke_fill=WHITE)
-d.text((62, 196), "무료 웹 툴 11가지", font=font(62), fill=TEAL, stroke_width=1, stroke_fill=TEAL)
+d.text((62, 196), "무료 웹 툴 12가지", font=font(62), fill=TEAL, stroke_width=1, stroke_fill=TEAL)
 
 # 설명
 d.text((64, 288), "PDF · 이미지 · EXIF 삭제 · 글자수 · QR · 비밀번호", font=font(25), fill=SOFT)
-d.text((64, 324), "계산기 · 단위 변환 · 로또 · UTM까지 설치 없이", font=font(25), fill=SOFT)
+d.text((64, 324), "계산기 · 단위 변환 · 로또 · UTM · 프롬프트까지 설치 없이", font=font(25), fill=SOFT)
 
 # 칩 (넘치지 않게 자동 줄바꿈)
 chips = ["PDF 합치기", "용량 줄이기", "이미지 자르기", "EXIF 삭제", "글자수", "QR",
-         "비밀번호", "계산기", "단위 변환", "로또", "UTM", "로컬 처리"]
+         "비밀번호", "계산기", "단위 변환", "로또", "UTM", "프롬프트", "로컬 처리"]
 cf = font(21)
 GAP, PADX, LIMIT = 10, 16, 748
 cx, cy = 64, 372
@@ -69,7 +69,7 @@ for c in chips:
 cx0, cy0, cx1, cy1 = 812, 100, 1138, 440
 d.rounded_rectangle((cx0, cy0, cx1, cy1), radius=24, fill=(7, 35, 32), outline=(45, 150, 136), width=2)
 rows = [
-    ("도구", "11가지 · 전부 무료"),
+    ("도구", "12가지 · 전부 무료"),
     ("파일", "내 기기 안에서만"),
     ("서버", "전송 · 저장 0"),
     ("회원가입", "필요 없음"),

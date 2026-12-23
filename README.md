@@ -10,7 +10,7 @@
 스크립트와 목록은 이 저장소 루트에서 바로 실행합니다. 워크스페이스의 `projects/hub/` 는 같은 파일을 두는
 작업 사본이며, `tools_sync.py` 는 공개 루트 ↔ `projects/hub/` 두 배치의 경로를 자동으로 구분해 매핑합니다.
 <!-- TOOLS_LIST_START -->
-무료 웹 툴 11개 — 전부 브라우저 안에서만 동작합니다.
+무료 웹 툴 12개 — 전부 브라우저 안에서만 동작합니다.
 
 - `pdf-tools` — PDF 합치기·분할·이미지 변환
 - `image-tools` — 이미지 용량 줄이기·리사이즈·포맷 변환
@@ -23,6 +23,7 @@
 - `unit-converter` — 단위 변환기
 - `lotto-gen` — 로또 6/45 번호 생성기
 - `utm-builder` — UTM 캠페인 링크 빌더·파서
+- `prompt-builder` — 규칙 기반 프롬프트 생성기
 - 블로그: https://nam100205.tistory.com/
 <!-- TOOLS_LIST_END -->
 

@@ -54,6 +54,11 @@ TOOLS = [
      "hub": "이미지 자르기·회전·반전",
      "pname": "로컬 무료 이미지 자르기 도구",
      "pdesc": "사진 구도를 다시 잡는 자르기 · 90° 회전 · 좌우/상하 반전, PNG·JPG·WebP 저장"},
+    {"slug": "exif-cleaner", "mark": "EXIF", "name": "EXIF 제거기",
+     "desc": "사진 EXIF·GPS 위치 정보 확인·삭제, 자동 재검사",
+     "hub": "사진 EXIF·GPS 위치 정보 삭제",
+     "pname": "로컬 무료 사진 EXIF·GPS 정보 삭제기",
+     "pdesc": "사진에 숨은 EXIF·GPS 위치 정보를 확인하고 무손실로 삭제, 저장 전 재검사로 남은 0건 확인"},
     {"slug": "text-counter", "mark": "123", "name": "글자수 계산기",
      "desc": "글자수·바이트(UTF-8·EUC-KR·NEIS) 계산",
      "hub": "글자수·바이트 계산",
@@ -89,11 +94,16 @@ TOOLS = [
      "hub": "UTM 캠페인 링크 빌더·파서",
      "pname": "로컬 무료 UTM 링크 빌더",
      "pdesc": "utm_source·utm_medium·utm_campaign 등 UTM 5종과 채널 프리셋으로 캠페인 주소 생성, 이미 만든 UTM 주소 분해, 목록 TXT·CSV 저장"},
+    {"slug": "prompt-builder", "mark": "PRMT", "name": "프롬프트 생성기",
+     "desc": "규칙 기반 프롬프트 템플릿 조합, 전체 복사·TXT 저장",
+     "hub": "규칙 기반 프롬프트 생성기",
+     "pname": "로컬 무료 규칙 기반 프롬프트 생성기",
+     "pdesc": "목적 12종·톤·출력 형식을 골라 프롬프트 문장을 조합, 100% 브라우저 처리"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
-PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "lotto-gen", "utm-builder",
-                 "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
+PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
+                 "prompt-builder", "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 
