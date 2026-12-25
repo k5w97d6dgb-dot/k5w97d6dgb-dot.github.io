@@ -10,7 +10,7 @@
 스크립트와 목록은 이 저장소 루트에서 바로 실행합니다. 워크스페이스의 `projects/hub/` 는 같은 파일을 두는
 작업 사본이며, `tools_sync.py` 는 공개 루트 ↔ `projects/hub/` 두 배치의 경로를 자동으로 구분해 매핑합니다.
 <!-- TOOLS_LIST_START -->
-무료 웹 툴 12개 — 전부 브라우저 안에서만 동작합니다.
+무료 웹 툴 13개 — 전부 브라우저 안에서만 동작합니다.
 
 - `pdf-tools` — PDF 합치기·분할·이미지 변환
 - `image-tools` — 이미지 용량 줄이기·리사이즈·포맷 변환
@@ -24,6 +24,7 @@
 - `lotto-gen` — 로또 6/45 번호 생성기
 - `utm-builder` — UTM 캠페인 링크 빌더·파서
 - `prompt-builder` — 규칙 기반 프롬프트 생성기
+- `json-formatter` — JSON 포맷터·검증기
 - 블로그: https://nam100205.tistory.com/
 <!-- TOOLS_LIST_END -->
 
@@ -41,7 +42,7 @@
 | `style.css` | 라이트/다크 자동 대응 반응형 스타일 |
 | `robots.txt` | 크롤링 허용 + 사이트맵 위치 |
 | `sitemap.xml` | 허브 + 도구 URL (도구 수 + 1) |
-| `og-image.png` · `og-image-v2.png` · `og-image-v3.png` | 공유 미리보기 이미지 (1200×630) |
+| `og-image.png` · `og-image-v2.png` · `og-image-v3.png` · `og-image-v4.png` · `og-image-v5.png` | 공유 미리보기 이미지 (1200×630) |
 | `check_invariants.py` | 불변식 검사 스크립트 (수동 실행, CI 미연결) |
 | `tools_sync.py` | 도구 카드·README 목록 동기화 스크립트 (워크스페이스 `projects/hub/` ↔ 공개 루트 경로 매핑) |
 | `test_tools_sync.py` | 동기화 스크립트 단위 테스트 + 불변식 종료코드 판정(요약 줄: 통과 / 건너뜀 / 실패) |

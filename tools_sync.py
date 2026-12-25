@@ -99,11 +99,16 @@ TOOLS = [
      "hub": "규칙 기반 프롬프트 생성기",
      "pname": "로컬 무료 규칙 기반 프롬프트 생성기",
      "pdesc": "목적 12종·톤·출력 형식을 골라 프롬프트 문장을 조합, 100% 브라우저 처리"},
+    {"slug": "json-formatter", "mark": "{}", "name": "JSON 포맷터",
+     "desc": "JSON 정렬·압축·검증, 오류 줄·열, 트리 보기",
+     "hub": "JSON 포맷터·검증기",
+     "pname": "로컬 무료 JSON 포맷터·검증기",
+     "pdesc": "JSON 정렬(2/4/탭)·압축·오류 줄·열·중복 키·큰 정수 경고·트리 보기, 100% 브라우저 처리"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
 PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
-                 "prompt-builder", "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
+                 "prompt-builder", "json-formatter", "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 
