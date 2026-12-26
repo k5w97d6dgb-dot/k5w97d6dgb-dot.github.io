@@ -104,11 +104,17 @@ TOOLS = [
      "hub": "JSON 포맷터·검증기",
      "pname": "로컬 무료 JSON 포맷터·검증기",
      "pdesc": "JSON 정렬(2/4/탭)·압축·오류 줄·열·중복 키·큰 정수 경고·트리 보기, 100% 브라우저 처리"},
+    {"slug": "text-diff", "mark": "DIFF", "name": "텍스트 비교기",
+     "desc": "줄·글자 단위 diff, 나란히/합쳐 보기, HTML 리포트",
+     "hub": "텍스트 비교기·Diff Checker",
+     "pname": "로컬 무료 텍스트 비교기·Diff Checker",
+     "pdesc": "두 텍스트의 줄·글자 단위 차이 비교, 나란히/합쳐 보기 · 한글 NFC 정규화 · CRLF→LF · Unified 복사 · .diff·.txt·HTML 리포트"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
 PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
-                 "prompt-builder", "json-formatter", "text-counter", "qr-maker", "password-gen", "unit-calc", "unit-converter"]
+                 "prompt-builder", "json-formatter", "text-diff", "text-counter", "qr-maker", "password-gen",
+                 "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
 
