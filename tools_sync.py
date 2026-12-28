@@ -109,11 +109,16 @@ TOOLS = [
      "hub": "텍스트 비교기·Diff Checker",
      "pname": "로컬 무료 텍스트 비교기·Diff Checker",
      "pdesc": "두 텍스트의 줄·글자 단위 차이 비교, 나란히/합쳐 보기 · 한글 NFC 정규화 · CRLF→LF · Unified 복사 · .diff·.txt·HTML 리포트"},
+    {"slug": "base64-url-codec", "mark": "B64", "name": "Base64·URL 코덱",
+     "desc": "Base64 · Base64URL(JWT) · URL 인코딩, 오류 위치·원인 진단",
+     "hub": "Base64·URL 인코더·디코더",
+     "pname": "로컬 무료 Base64·URL 인코더·디코더",
+     "pdesc": "Base64(RFC 4648)·Base64URL(JWT)·URL 인코딩을 브라우저에서 변환하고, 잘못된 문자·길이·패딩·UTF-8·%HH 오류의 정확한 위치와 원인 진단"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
 PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
-                 "prompt-builder", "json-formatter", "text-diff", "text-counter", "qr-maker", "password-gen",
+                 "prompt-builder", "json-formatter", "text-diff", "base64-url-codec", "text-counter", "qr-maker", "password-gen",
                  "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
