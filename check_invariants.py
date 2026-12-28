@@ -170,6 +170,19 @@ def check_hub_page(hub_html, n_expected, mode_label):
     else:
         ok(f"hub({mode_label}): og:image:alt 1건 · 도구 카드 {len(cards)}개 (N)")
 
+    # 도구 수 표기 문구: 'N가지' 1건 이상 · 'N-1가지' 잔존 0건
+    if n_expected is not None:
+        want = f"{n_expected}가지"
+        stale = f"{n_expected - 1}가지"
+        n_want = hub_html.count(want)
+        n_stale = hub_html.count(stale)
+        if n_want == 0:
+            err(f"hub: '{want}' 문구 0건")
+        elif n_stale > 0:
+            err(f"hub: '{stale}' 잔존 {n_stale}건 ('{want}'로 통일해야 함)")
+        else:
+            ok(f"hub: '{want}' 문구 {n_want}건 · '{stale}' 잔존 0건")
+
     canon = CANON_RE.findall(hub_html)
     if canon and canon[0] != HUB:
         err(f"hub: canonical 값 이상 {canon[0]} (기대 {HUB})")
@@ -250,6 +263,13 @@ def run_workspace(root):
 
     if n_sitemap == n_dirs and n >= 2:
         ok(f"N = {n} (사이트맵 {len(locs)} URL = 허브 1 + 도구 {n_sitemap}, 도구 디렉터리 {n_dirs})")
+
+    # 도구 디렉터리 수 = sitemap URL-1 = 허브 카드 수 = N 단일 불변식
+    hub_card_count = len(HUB_CARD_RE.findall(read(root / "hub" / "index.html")))
+    if hub_card_count != n_dirs or len(locs) - 1 != n_dirs:
+        err(f"불일치: 도구 디렉터리 {n_dirs} · sitemap URL-1 {len(locs) - 1} · 허브 카드 {hub_card_count}")
+    else:
+        ok(f"단일 불변식: 도구 디렉터리 {n_dirs} = sitemap URL-1 {len(locs) - 1} = 허브 카드 {hub_card_count} = N")
 
     # ── 2. og:image:alt : 허브 포함 N+1 페이지 ─────────────────────────────
     pages = [("hub", root / "hub" / "index.html")]
