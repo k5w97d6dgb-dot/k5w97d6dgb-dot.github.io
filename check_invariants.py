@@ -316,7 +316,7 @@ def run_workspace(root):
 
         outside = CARDS_RE.sub("", html)
         hub_links = outside.count(f'href="{HUB}"')
-        blog_links = len(re.findall(re.escape('href="') + re.escape(BLOG), outside))
+        blog_links = outside.count(f'href="{BLOG}"')
         canon = CANON_RE.findall(html)
 
         if hub_links != 2:

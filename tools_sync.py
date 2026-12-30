@@ -114,11 +114,16 @@ TOOLS = [
      "hub": "Base64·URL 인코더·디코더",
      "pname": "로컬 무료 Base64·URL 인코더·디코더",
      "pdesc": "Base64(RFC 4648)·Base64URL(JWT)·URL 인코딩을 브라우저에서 변환하고, 잘못된 문자·길이·패딩·UTF-8·%HH 오류의 정확한 위치와 원인 진단"},
+    {"slug": "timestamp-converter", "mark": "TS", "name": "타임스탬프 변환기",
+     "desc": "유닉스 타임스탬프 ↔ 날짜, 초·밀리초·JWT exp, UTC·KST",
+     "hub": "유닉스 타임스탬프 변환기·JWT exp",
+     "pname": "로컬 무료 유닉스 타임스탬프 변환기",
+     "pdesc": "유닉스 타임스탬프를 초·밀리초·JWT exp 단위로 읽어 UTC·KST ISO 8601·한국어 형식·상대 시간으로 변환, 날짜 → 타임스탬프 역변환"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
 PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
-                 "prompt-builder", "json-formatter", "text-diff", "base64-url-codec", "text-counter", "qr-maker", "password-gen",
+                 "prompt-builder", "json-formatter", "text-diff", "base64-url-codec", "timestamp-converter", "text-counter", "qr-maker", "password-gen",
                  "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
