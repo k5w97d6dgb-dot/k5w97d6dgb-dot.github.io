@@ -119,11 +119,16 @@ TOOLS = [
      "hub": "유닉스 타임스탬프 변환기·JWT exp",
      "pname": "로컬 무료 유닉스 타임스탬프 변환기",
      "pdesc": "유닉스 타임스탬프를 초·밀리초·JWT exp 단위로 읽어 UTC·KST ISO 8601·한국어 형식·상대 시간으로 변환, 날짜 → 타임스탬프 역변환"},
+    {"slug": "cron-explainer", "mark": "CRON", "name": "크론 표현식 해석기",
+     "desc": "크론 표현식 5필드 분해, 다음 실행 시각 KST·UTC, 일·요일 OR 경고",
+     "hub": "크론 표현식 해석기·다음 실행 시각",
+     "pname": "로컬 무료 크론 표현식 해석기",
+     "pdesc": "표준 5필드 크론 표현식을 한국어로 풀고 KST 고정 기준 다음 실행 시각 10회를 UTC와 나란히 계산, 일·요일 OR 경고·8년 탐색 상한"},
 ]
 
 # 프로필 README 표의 표시 순서 (카드 순서와 별개로 관리)
 PROFILE_ORDER = ["pdf-tools", "image-tools", "image-crop", "exif-cleaner", "lotto-gen", "utm-builder",
-                 "prompt-builder", "json-formatter", "text-diff", "base64-url-codec", "timestamp-converter", "text-counter", "qr-maker", "password-gen",
+                 "prompt-builder", "json-formatter", "text-diff", "base64-url-codec", "timestamp-converter", "cron-explainer", "text-counter", "qr-maker", "password-gen",
                  "unit-calc", "unit-converter"]
 
 BY_SLUG = {t["slug"]: t for t in TOOLS}
